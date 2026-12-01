@@ -37,3 +37,16 @@ These entries are a starting set, not a completed literature review. The full re
 
 - Canonical 23-module Life Curriculum: **not found** in Claude's memory or past chats. It must come from the founder's files.
 - Canonical Tao Institute philosophy documents: to be linked rather than copied.
+
+## Practical philosophy track (Stoicism)
+
+| Work | Translation | Status | Used for |
+|---|---|---|---|
+| Marcus Aurelius, *Meditations* | George Long (1862) | Public domain | 8 passages (II.1, IV.3, V.20, VI.30, VII.69, VIII.47, IX.30, X.16) |
+| Epictetus, *Discourses* | George Long (1877) | Public domain | II.18 |
+| Epictetus, *Enchiridion* | P. E. Matheson (1916) | Public domain | 1, 5 (×2), 8, 51 |
+| Seneca, *Moral Letters to Lucilius* | Richard M. Gummere (1917) | Public domain | Letters 1, 13 (×2), 20 |
+
+The founder supplied *Stoic Six Pack* (Enhanced Media, 2014), a commercial compilation that came from a pirate-ebook site. It was used only to locate passages; its compilation and formatting are not reproduced. Section numbers follow the standard numbering; the book of each Meditations passage was checked against the compilation's book headers. Clean public-domain texts: Project Gutenberg, Wikisource.
+
+Evidence: Modern Stoicism, Stoic Week reports (2014–2023): self-selected pre/post surveys, no control group. CBT lineage: *Z Klin Psychol Psychopathol Psychother* 1988;36(3):255-67.

@@ -187,7 +187,7 @@ const NAV = [
   ["home","도","Today"],["patterns","형","Patterns"],["glossary","말","Terms"],["techniques","기","Technique"],["philosophy","정","Philosophy"],
   ["path","띠","Belt path"],["train","련","Train"],["watch","영","Watch"],["quiz","시","Quiz"],["rules","규","Rules"],["about","역","History"]
 ];
-const SHELL = [["dojang","道","Hub"],["tracks","갈","Tracks"],["cycle","環","Agency cycle"],["evidence","證","Evidence"]];
+const SHELL = [["dojang","道","Hub"],["tracks","갈","Tracks"],["cycle","環","Agency cycle"],["evidence","證","Evidence"],["stoa","哲","Practical philosophy"]];
 const BOTTOM = ["dojang","patterns","glossary","train","quiz"];
 function renderNav(cur){
   const a=([id,ic,l])=>`<a class="nav-a ${cur===id?"on":""}" href="#${id}"><span class="ic">${ic}</span>${l}</a>`;
@@ -426,6 +426,11 @@ V.philosophy = () => `<div class="kicker">Philosophy · 정신</div><h1>Philosop
   <h2>The tenets, explained</h2>
   <div class="grid">${DATA.tenetDetail.items.map(([t,x],i)=>`<div class="card row" style="flex-wrap:nowrap;align-items:flex-start;gap:16px"><span class="hg" style="font-size:24px;min-width:90px">${DATA.tenets[i].hg}</span><div><h3>${t} <span class="muted small">· ${DATA.tenets[i].ko}</span></h3><p class="small" style="margin-top:4px">${x}</p></div></div>`).join("")}</div>
   <div class="src">${DATA.tenetDetail.src}</div>
+  <h2>Stoic parallels</h2>
+  <p class="muted small" style="max-width:70ch">${DATA.stoa.tenetNote} The full practice is in <a href="#stoa">Practical philosophy</a>.</p>
+  <div class="grid g2" style="margin-top:10px">${DATA.tenets.map(t=>{const L=DATA.stoa.tenets[t.en]; const p=DATA.stoa.passages.find(x=>x.id===L.p); return `<div class="card"><div class="row"><span class="hg" style="font-size:20px">${t.hg}</span><h3>${t.en}</h3></div>
+    <blockquote style="font-family:var(--serif);margin:10px 0 6px">“${esc(p.text)}”</blockquote><div class="small muted">${p.au}, <i>${p.work}</i> ${p.ref} · tr. ${p.tr}</div>
+    <p class="small" style="margin-top:8px">${L.note}</p></div>`}).join("")}</div>
   <h2>Three ideals (1959)</h2>
   <div class="card"><p class="muted">${DATA.ideals.intro}</p><ol style="margin:10px 0 0 20px">${DATA.ideals.items.map(x=>`<li style="margin:5px 0">${x}</li>`).join("")}</ol><div class="src">${DATA.ideals.src}</div></div>
   <h2>The spiritual dimension</h2>
@@ -630,6 +635,41 @@ V.evidence = () => `<div class="kicker">Empirical accountability</div><h1>Eviden
     <p class="small muted" style="margin-top:6px"><b>How Dojang uses it.</b> ${e.use}</p>
     <div class="src">${e.src}</div></div>`).join("")}</div>
   <div class="note">The full registry will record citation, population, intervention, comparator, outcome, limitations, adverse effects, date and review status for every entry (Dossier §6).</div>`;
+
+
+/* ---------------- Practical philosophy (Stoa) ---------------- */
+const STOA_P = id => DATA.stoa.passages.find(p=>p.id===id);
+function dayIndex(n){ const d=new Date(); const start=new Date(d.getFullYear(),0,0); return Math.floor((d-start)/864e5)%n; }
+function passageCard(p,big){ return `<div class="card"${big?' style="padding:24px"':""}>
+  <div class="row" style="justify-content:space-between"><span class="pill gold">${p.theme}</span><span class="pill">${p.cycle}</span></div>
+  <blockquote style="font-family:var(--serif);font-size:${big?21:16}px;line-height:1.55;margin:14px 0 10px">“${esc(p.text)}”</blockquote>
+  <div class="small muted">${p.au}, <i>${p.work}</i> ${p.ref} · tr. ${p.tr}</div></div>`; }
+let stoaPick=null, stoaAuthor=store.get("stoa_au","All");
+V.stoa = () => { const S=DATA.stoa; const P=S.passages; const today=stoaPick!=null?P[stoaPick]:P[dayIndex(P.length)];
+  const d=new Date().toISOString().slice(0,10); const J=store.get("journal",{}); const prompt=S.prompts[dayIndex(S.prompts.length)];
+  const aus=["All",...new Set(P.map(p=>p.au))];
+  return `<div class="kicker">Practical philosophy · 哲 · Stoicism</div><h1>Practical philosophy</h1>
+  <p class="lead">${S.intro}</p>
+  <h2>Today's reading</h2>${passageCard(today,true)}
+  <div class="row" style="margin-top:10px"><button class="btn sm" onclick="stoaPick=Math.floor(Math.random()*DATA.stoa.passages.length);route()">Another passage</button>${stoaPick!=null?`<button class="btn sm" onclick="stoaPick=null;route()">Back to today's</button>`:""}</div>
+  <h2>Evening journal</h2>
+  <div class="card"><div class="dim small">Prompt for today</div><p style="margin:6px 0 10px;font-weight:600">${esc(prompt)}</p>
+    <textarea id="jtext" rows="5" style="width:100%;font:inherit;color:var(--paper);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px" placeholder="Write a few honest lines…">${esc((J[d]||{}).text||"")}</textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn pri sm" onclick="saveJournal()">Save today's entry</button><span id="jsaved" class="dim small">${J[d]?"Saved":""}</span></div>
+    <p class="dim small" style="margin-top:8px">${S.journalNote} ${Object.keys(J).length?`· ${Object.keys(J).length} entr${Object.keys(J).length===1?"y":"ies"} so far`:""}</p></div>
+  <h2>Exercises</h2>
+  <div class="grid g2">${S.exercises.map(x=>{const p=STOA_P(x.basis); return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${x.name}</h3><span class="pill">${x.cycle}</span></div>
+    <div class="dim small" style="margin-top:2px">${x.when}</div><ol style="margin:10px 0 0 18px">${x.steps.map(s=>`<li class="small" style="margin:4px 0">${s}</li>`).join("")}</ol>
+    <div class="src">${p.au}, ${p.work} ${p.ref}</div></div>`}).join("")}</div>
+  <h2>Why Stoicism here</h2><div class="card"><p>${S.why}</p><p class="small muted" style="margin-top:8px">Linked to the Taekwon-Do tenets: see <a href="#philosophy">Philosophy</a>. Evidence: see <a href="#evidence">the registry</a>, which rates Stoic practice as promising, with no clinical claims.</p></div>
+  <h2>Reading library</h2>
+  <div class="chips">${aus.map(a=>`<button class="chip ${a===stoaAuthor?"on":""}" onclick="stoaAuthor='${a}';store.set('stoa_au','${a}');route()">${a}</button>`).join("")}</div>
+  <div class="grid g2">${P.filter(p=>stoaAuthor==="All"||p.au===stoaAuthor).map(p=>passageCard(p,false)).join("")}</div>
+  <div class="note">Translations (public domain): ${S.translations.map(([a,w,t,y])=>`${a}, <i>${w}</i>, tr. ${t} (${y})`).join(" · ")}. Free complete texts: Project Gutenberg and Wikisource.</div>`;
+};
+function saveJournal(){ const t=$("#jtext").value.trim(); const d=new Date().toISOString().slice(0,10); const J=store.get("journal",{});
+  if(t){ J[d]={text:t, prompt:DATA.stoa.prompts[dayIndex(DATA.stoa.prompts.length)]}; } else delete J[d];
+  store.set("journal",J); if(t) logPractice(); const s=$("#jsaved"); if(s) s.textContent=t?"Saved ✓":"Cleared"; }
 
 /* router */
 function route(){

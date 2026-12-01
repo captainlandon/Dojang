@@ -7,6 +7,9 @@ DATA.dojang = {
   {id:"taekwondo", name:"Taekwon-Do", hg:"태권도", status:"live", href:"#home", kind:"Martial arts & training",
    scope:"Patterns, terminology, stances, philosophy, belt path, training timer, quizzes and rules, built on Gen. Choi's Encyclopedia with lineage-labelled sources.",
    guard:"Study companion between classes, not a substitute for a qualified instructor. No automatic rank certification."},
+  {id:"stoa", name:"Practical philosophy", hg:"哲", status:"live", href:"#stoa", kind:"Practice track · Stoicism first",
+   scope:"Daily readings from Marcus Aurelius, Epictetus and Seneca (public-domain translations), the exercises they prescribed, and a private reflection journal, linked to the Taekwon-Do tenets.",
+   guard:"Philosophy and reflection, not therapy. Stoicism influenced CBT historically; that does not make reading Stoics a treatment."},
   {id:"health", name:"Whole-Body Health", hg:"전신 건강", status:"planned", kind:"Constituent facet",
    scope:"Physiology, anatomy, nutrition, sleep, movement, preventive wellness and health literacy.",
    guard:"Education only, not diagnosis or treatment. No identifiable health data until counsel reviews FTC Health Breach Notification Rule and COPPA obligations."},
@@ -54,6 +57,7 @@ DATA.dojang = {
   {topic:"Meditation — benefits and harms", label:"Outcome-specific", pop:"General", find:"Benefits depend on outcome and population. A systematic review found adverse events in about 8.3% of participants overall (3.7% experimental, 33.2% observational).", use:"Intake screen, opt-outs, adverse-event reporting.", src:"Farias et al., Acta Psychiatr Scand 2020"},
   {topic:"Binaural beats", label:"Mixed", pop:"Mostly adults, lab settings", find:"A 2018 meta-analysis found a medium effect (g = 0.45) on memory, attention, anxiety and pain; a 2023 systematic review found brainwave-entrainment evidence inconclusive and studies heterogeneous.", use:"Research topic only; optional, labelled, safe volume.", src:"Garcia-Argibay et al. 2019; Ingendoh et al., PLoS One 2023"},
   {topic:"Solfeggio frequencies", label:"Not supported", pop:"—", find:"No scientific basis; fact-checkers trace the frequencies to numerology from Bible verse numbers.", use:"Cultural and historical context only; no listening feature.", src:"Science Feedback; Skeptoid #474"},
+  {topic:"Stoic practice → wellbeing", label:"Promising", pop:"Self-selected adults (online programme)", find:"Each year's Stoic Week participants report less negative emotion and higher life satisfaction after one week, but these are pre/post surveys of volunteers with no control group. Separately, Epictetus is widely credited as a philosophical forerunner of CBT; that is history, not evidence that Stoic reading works as therapy.", use:"Offer daily readings, exercises and a journal as reflective practice; make no clinical claims.", src:"Modern Stoicism, Stoic Week reports 2014–2023; Z Klin Psychol Psychopathol Psychother 1988;36(3):255-67"},
   {topic:"Cognitive training → far transfer", label:"Not supported", pop:"Children and adults", find:"Second-order meta-analyses: near transfer is reliable; far transfer is close to zero.", use:"Design for near transfer; test any cross-domain claim.", src:"Sala & Gobet, Perspect Psychol Sci 2023"}
  ]
 };

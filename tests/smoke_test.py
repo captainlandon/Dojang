@@ -5,9 +5,9 @@ import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
 
 DIST = pathlib.Path(__file__).resolve().parent.parent / "dist" / "index.html"
-ROUTES = ["dojang", "tracks", "cycle", "evidence", "home", "patterns", "pattern-chon-ji", "pattern-dan-gun",
+ROUTES = ["dojang", "tracks", "cycle", "evidence", "stoa", "home", "patterns", "pattern-chon-ji", "pattern-dan-gun",
           "pattern-yul-gok", "watch", "glossary", "techniques", "philosophy", "path", "train", "quiz", "rules", "about"]
-EXPECT = {"dojang": "become", "tracks": "Tracks", "cycle": "agency cycle", "evidence": "Evidence", "home": "focus",
+EXPECT = {"stoa": "Practical philosophy", "dojang": "become", "tracks": "Tracks", "cycle": "agency cycle", "evidence": "Evidence", "home": "focus",
           "patterns": "Patterns", "pattern-chon-ji": "Chon-Ji", "pattern-dan-gun": "Dan-Gun", "pattern-yul-gok": "Yul-Gok",
           "watch": "Watch", "glossary": "Terms", "techniques": "Technique", "philosophy": "Philosophy", "path": "Belt path",
           "train": "Train", "quiz": "Quiz", "rules": "Rules", "about": "History"}
@@ -39,6 +39,16 @@ async def main():
         # step player advances
         await pg.evaluate("go(1); go(1)")
         if "2" not in await pg.inner_text("#stepnow .stepnum"): fails.append("step player did not advance")
+        # journal entry persists across a reload, under a new dj_ key
+        await pg.evaluate("location.hash='stoa'"); await pg.wait_for_timeout(150)
+        await pg.fill("#jtext", "Tested the impression before reacting.")
+        await pg.click("text=Save today's entry"); await pg.reload(); await pg.wait_for_timeout(200)
+        if "Tested the impression" not in await pg.input_value("#jtext"): fails.append("journal entry did not persist")
+        if not await pg.evaluate("!!localStorage.getItem('dj_journal')"): fails.append("journal not stored under dj_journal")
+        # Stoic parallels appear on the Taekwon-Do philosophy page for all five tenets
+        await pg.evaluate("location.hash='philosophy'"); await pg.wait_for_timeout(150)
+        txt = await pg.inner_text("#main")
+        if "Stoic parallels" not in txt or txt.count("tr. ") < 5: fails.append("Stoic parallels missing on #philosophy")
         # default route is the hub
         await pg.evaluate("history.replaceState(null,'',location.pathname); route()"); await pg.wait_for_timeout(100)
         if "For all that you may become" not in await pg.inner_text("#main"): fails.append("no-hash start view is not the Dojang hub")
