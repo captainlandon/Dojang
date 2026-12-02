@@ -5,9 +5,9 @@ import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
 
 DIST = pathlib.Path(__file__).resolve().parent.parent / "dist" / "index.html"
-ROUTES = ["dojang", "tracks", "cycle", "evidence", "stoa", "home", "patterns", "pattern-chon-ji", "pattern-dan-gun",
+ROUTES = ["menu", "dojang", "tracks", "cycle", "evidence", "stoa", "home", "patterns", "pattern-chon-ji", "pattern-dan-gun",
           "pattern-yul-gok", "watch", "glossary", "techniques", "philosophy", "path", "train", "quiz", "rules", "about"]
-EXPECT = {"stoa": "Practical philosophy", "dojang": "become", "tracks": "Tracks", "cycle": "agency cycle", "evidence": "Evidence", "home": "focus",
+EXPECT = {"menu": "All sections", "stoa": "Practical philosophy", "dojang": "become", "tracks": "Tracks", "cycle": "agency cycle", "evidence": "Evidence", "home": "focus",
           "patterns": "Patterns", "pattern-chon-ji": "Chon-Ji", "pattern-dan-gun": "Dan-Gun", "pattern-yul-gok": "Yul-Gok",
           "watch": "Watch", "glossary": "Terms", "techniques": "Technique", "philosophy": "Philosophy", "path": "Belt path",
           "train": "Train", "quiz": "Quiz", "rules": "Rules", "about": "History"}
@@ -49,6 +49,23 @@ async def main():
         await pg.evaluate("location.hash='philosophy'"); await pg.wait_for_timeout(150)
         txt = await pg.inner_text("#main")
         if "Stoic parallels" not in txt or txt.count("tr. ") < 5: fails.append("Stoic parallels missing on #philosophy")
+        # desktop sidebar scrolls on a short window and its last link can be reached
+        await pg.set_viewport_size({"width": 1280, "height": 560}); await pg.wait_for_timeout(100)
+        side = await pg.evaluate("""() => { const n=document.querySelector('nav.side'); n.scrollTop=n.scrollHeight;
+            const last=[...n.querySelectorAll('a.nav-a')].pop().getBoundingClientRect();
+            return {overflow:getComputedStyle(n).overflowY, scrolls:n.scrollHeight>n.clientHeight, lastVisible: last.bottom<=innerHeight && last.top>=0}; }""")
+        if side["overflow"] not in ("auto", "scroll"): fails.append(f"sidebar does not scroll (overflow-y: {side['overflow']})")
+        if not side["lastVisible"]: fails.append("last sidebar link cannot be scrolled into view")
+        # mobile: every section is reachable through the bottom bar's More menu
+        await pg.set_viewport_size({"width": 390, "height": 844}); await pg.evaluate("location.hash='dojang'"); await pg.wait_for_timeout(150)
+        if await pg.locator("#bottom a[href='#menu']").count() == 0:
+            fails.append("mobile bottom bar has no More link")
+        else:
+            await pg.click("#bottom a[href='#menu']"); await pg.wait_for_timeout(150)
+            links = await pg.evaluate("[...document.querySelectorAll('#main a.card')].map(a=>a.getAttribute('href'))")
+            missing = [r for r in ROUTES if not r.startswith("pattern-") and r != "menu" and "#"+r not in links]
+            if missing: fails.append(f"More menu is missing: {missing}")
+        await pg.set_viewport_size({"width": 1280, "height": 800})
         # default route is the hub
         await pg.evaluate("history.replaceState(null,'',location.pathname); route()"); await pg.wait_for_timeout(100)
         if "For all that you may become" not in await pg.inner_text("#main"): fails.append("no-hash start view is not the Dojang hub")

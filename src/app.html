@@ -22,7 +22,9 @@ input,select{font:inherit;color:var(--paper);background:var(--ink2);border:1px s
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--seal2);outline-offset:2px}
 
 /* nav */
-nav.side{width:232px;flex:none;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;background:var(--ink)}
+nav.side{width:232px;flex:none;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:2px;background:var(--ink);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+nav.side::-webkit-scrollbar{width:6px}nav.side::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+nav.side .nav-a,nav.side .brand,nav.side .navsec{flex:none}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
 .seal{width:36px;height:36px;border-radius:8px;background:var(--seal);display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:18px;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
 .brand b{font-family:var(--serif);font-size:18px;letter-spacing:.02em}
@@ -188,7 +190,7 @@ const NAV = [
   ["path","띠","Belt path"],["train","련","Train"],["watch","영","Watch"],["quiz","시","Quiz"],["rules","규","Rules"],["about","역","History"]
 ];
 const SHELL = [["dojang","道","Hub"],["tracks","갈","Tracks"],["cycle","環","Agency cycle"],["evidence","證","Evidence"],["stoa","哲","Practical philosophy"]];
-const BOTTOM = ["dojang","patterns","glossary","train","quiz"];
+const BOTTOM = ["dojang","patterns","glossary","train","menu"];
 function renderNav(cur){
   const a=([id,ic,l])=>`<a class="nav-a ${cur===id?"on":""}" href="#${id}"><span class="ic">${ic}</span>${l}</a>`;
   $("#side").innerHTML = `<div class="brand"><div class="seal">道</div><div><b>Dojang</b><small>Tao Institute</small></div></div>` +
@@ -196,7 +198,7 @@ function renderNav(cur){
     `<div class="navsec">Taekwon-Do <span class="pill" style="padding:1px 6px;font-size:10px">module 1</span></div>` +
     NAV.map(a).join("") +
     `<div class="foot">${esc(DATA.dojang.motto)}<br>Prototype · every item carries its source.</div>`;
-  const all=[...SHELL,...NAV];
+  const all=[...SHELL,...NAV,["menu","☰","More"]];
   $("#bottom").innerHTML = BOTTOM.map(id=>all.find(n=>n[0]===id)).map(([id,ic,l])=>`<a class="${cur===id?"on":""}" href="#${id}"><span class="ic">${ic}</span>${l}</a>`).join("");
 }
 const tulById = id => DATA.itfTul.find(t=>t.id===id);
@@ -670,6 +672,12 @@ V.stoa = () => { const S=DATA.stoa; const P=S.passages; const today=stoaPick!=nu
 function saveJournal(){ const t=$("#jtext").value.trim(); const d=new Date().toISOString().slice(0,10); const J=store.get("journal",{});
   if(t){ J[d]={text:t, prompt:DATA.stoa.prompts[dayIndex(DATA.stoa.prompts.length)]}; } else delete J[d];
   store.set("journal",J); if(t) logPractice(); const s=$("#jsaved"); if(s) s.textContent=t?"Saved ✓":"Cleared"; }
+
+
+/* full menu (mobile "More") */
+V.menu = () => `<div class="kicker">Menu</div><h1>All sections</h1>
+  <h2>Dojang</h2><div class="grid g3">${SHELL.map(([id,ic,l])=>`<a class="card click row" style="text-decoration:none;gap:12px" href="#${id}"><span class="hg" style="font-size:20px">${ic}</span><b>${l}</b></a>`).join("")}</div>
+  <h2>Taekwon-Do · module 1</h2><div class="grid g3">${NAV.map(([id,ic,l])=>`<a class="card click row" style="text-decoration:none;gap:12px" href="#${id}"><span class="hg" style="font-size:20px">${ic}</span><b>${l}</b></a>`).join("")}</div>`;
 
 /* router */
 function route(){
