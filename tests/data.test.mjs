@@ -7,7 +7,8 @@ import vm from "node:vm";
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../src/data.js", import.meta.url), "utf8") + "\n" +
-  readFileSync(new URL("../src/shell.js", import.meta.url), "utf8") + "\nthis.DATA = DATA;", ctx);
+  readFileSync(new URL("../src/shell.js", import.meta.url), "utf8") + "\n" +
+  readFileSync(new URL("../src/stoa.js", import.meta.url), "utf8") + "\nthis.DATA = DATA;", ctx);
 const D = JSON.parse(JSON.stringify(ctx.DATA)); // plain objects (avoid cross-realm comparisons)
 
 test("24 Chang-Hon tul with unique ids", () => {
@@ -60,4 +61,34 @@ test("video library: https/http YouTube links, a check status, no duplicates", (
     assert.ok(["confirmed", "unchecked"].includes(v.checked), v.t);
   }
   assert.equal(new Set(all.map(v => v.url)).size, all.length, "duplicate link");
+});
+
+test("Stoa: every passage is attributed to a public-domain translation and a reference", () => {
+  const tr = { Long: [1862, 1877], Matheson: [1916], Gummere: [1917] };
+  const ids = new Set();
+  for (const p of D.stoa.passages) {
+    for (const k of ["id", "au", "work", "ref", "tr", "theme", "cycle", "text"]) assert.ok(p[k], `${p.id}: missing ${k}`);
+    assert.ok(tr[p.tr], `${p.id}: translator ${p.tr} not in the public-domain list`);
+    assert.ok(!ids.has(p.id), `duplicate passage id ${p.id}`); ids.add(p.id);
+    assert.ok(p.text.length < 420, `${p.id}: passage too long for a reading card`);
+  }
+  for (const [, , t, y] of D.stoa.translations) assert.ok(y < 1929, `${t} (${y}) may not be public domain in the US`);
+});
+test("Stoa: exercises cite real passages and use agency-cycle stages", () => {
+  const stages = new Set(D.dojang.cycle.map(c => c.k));
+  const ids = new Set(D.stoa.passages.map(p => p.id));
+  for (const x of D.stoa.exercises) {
+    assert.ok(ids.has(x.basis), `${x.id}: unknown basis ${x.basis}`);
+    assert.ok(stages.has(x.cycle), `${x.id}: unknown stage ${x.cycle}`);
+    assert.ok(x.steps.length >= 3, `${x.id}: too few steps`);
+  }
+  for (const p of D.stoa.passages) assert.ok(stages.has(p.cycle), `${p.id}: unknown stage ${p.cycle}`);
+});
+test("Stoa: every Taekwon-Do tenet has a Stoic parallel", () => {
+  const ids = new Set(D.stoa.passages.map(p => p.id));
+  for (const t of D.tenets) {
+    const link = D.stoa.tenets[t.en];
+    assert.ok(link, `no Stoic parallel for ${t.en}`);
+    assert.ok(ids.has(link.p), `${t.en}: unknown passage ${link.p}`);
+  }
 });
